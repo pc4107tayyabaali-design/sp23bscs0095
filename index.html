@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Study Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* --------- Global --------- */
+* {margin:0;padding:0;box-sizing:border-box;font-family:'Poppins', sans-serif;}
+body {
+    background: #f5f5f5; /* light gray background */
+    color: #333333; /* dark text */
+    display:flex;
+    height:100vh;
+    overflow:hidden;
+    transition:0.3s;
+}
+h1,h2,h3,h4,h5,h6 {margin-bottom:0.5rem; color:#1f4e79;} 
+a {color:#1f4e79;text-decoration:none;} /* blue accent for links */
+
+/* --------- Sidebar --------- */
+.sidebar {
+    width:270px;
+    background:#ffffff; /* white sidebar */
+    padding:20px 20px 30px 20px;
+    display:flex;
+    flex-direction:column;
+    gap:25px;
+    border-right:1px solid #dcdcdc;
+}
+.logo {font-size:24px;font-weight:700;color:#1f4e79;text-transform:uppercase; } /* blue logo */
+.nav-item {
+    padding:12px 15px;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:16px;
+    transition:0.3s;
+    color:#333333;
+}
+.nav-item:hover,.nav-item.active {background:#1f4e79;color:#ffffff;}
+
+/* --------- Main --------- */
+.main {
+    flex:1;
+    padding:10px 40px;
+    overflow-y:auto;
+    margin-right:360px;
+}
+
+.main h1 {
+    font-size: 2.5rem; /* Ya koi bhi aur size, jaise 3rem, agar aur bada chahiye */
+    font-weight: 700;
+    text-align: center;
+    color: #1f4e79; /* Blue colour jo aap use kar rahe hain */
+    margin-top: 0; /* Alignment theek rakhne ke liye */
+    margin-bottom: 1.5rem; 
+}
+.card {
+    background:#ffffff; /* white cards */
+    padding:25px;
+    border-radius:18px;
+    margin-bottom:25px;
+    border:1px solid #dcdcdc;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+}
+.label {font-size:15px;margin-bottom:8px;opacity:0.85;color:#333333;}
+input, select, textarea {
+    width:100%;
+    padding:14px;
+    border-radius:12px;
+    border:1px solid #dcdcdc;
+    font-size:16px;
+    background:#f9f9f9;
+    color:#333333;
+    margin-bottom:20px;
+    outline:none;
+}
+textarea {resize:vertical;}
+.btn {
+    background:#1f4e79; /* blue buttons */
+    padding:14px 18px;
+    width:100%;
+    border-radius:12px;
+    border:none;
+    color:#ffffff;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+.btn:hover {background:#163a5e;}
+.loader {
+    width:40px;height:40px;
+    border:4px solid #1f4e79;
+    border-top:4px solid transparent;
+    border-radius:50%;
+    animation:spin 0.8s linear infinite;
+    margin:20px auto 0;
+    display:none;
+}
+@keyframes spin {from {transform:rotate(0deg);} to {transform:rotate(360deg);}}
+
+/* --------- Schedule Table --------- */
+#scheduleArea table {width:100%;border-collapse:collapse;margin-top:15px;}
+#scheduleArea th, #scheduleArea td {padding:8px;border-radius:12px;}
+#scheduleArea th {background:#f0f4f8;font-weight:600;color:#1f4e79;}
+#scheduleArea td {background:#ffffff;color:#333333;}
+.slot-badge {font-weight:700;color:#1f4e79;}
+td[contenteditable="true"] {background:#f9f9f9;border-left:3px solid #1f4e79;cursor:text;}
+#summary {background:#f0f4f8;padding:12px 18px;border-radius:14px;font-size:1rem;margin-bottom:15px;color:#333333;}
+.action-btns {display:flex;gap:10px;margin-bottom:15px;}
+.action-btns button {flex:1;}
+
+/* --------- My Plans Cards --------- */
+.plan-card {
+    background:#ffffff;
+    border:1px solid #dcdcdc;
+    border-radius:16px;
+    padding:16px;
+    margin-bottom:15px;
+    cursor:pointer;
+    transition:0.3s;
+    color:#333333;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+.plan-card:hover {background:#f0f4f8;}
+.plan-card h5 {margin-bottom:8px;color:#1f4e79;}
+.plan-card p {font-size:0.9rem;opacity:0.8;color:#333333;}
+
+/* Scrollbar */
+.main::-webkit-scrollbar {width:8px;}
+.main::-webkit-scrollbar-thumb {background:#1f4e79;border-radius:4px;}
+.main::-webkit-scrollbar-track {background:#f5f5f5;border-radius:4px;}
+
+/* Hidden Sections */
+.section {display:none;}
+.section.active {display:block;}
+
+/* ---------- Assistant Chat Panel ---------- */
+#assistantPanel {
+    position:fixed;
+    top:0;
+    right:0;
+    width:350px;
+    height:100%;
+    background:#ffffff;
+    border-left:1px solid #dcdcdc;
+    display:flex;
+    flex-direction:column;
+    z-index:999;
+    box-shadow: -4px 0 8px rgba(0,0,0,0.05);
+}
+#assistantPanel .header {background:#1f4e79;padding:17px 15px;color:#ffffff;font-weight:700;text-align:center;font-size:1.1rem;}
+#chatArea {flex:1;padding:15px;overflow-y:auto;color:#333333;font-size:0.95rem;}
+#chatArea div {margin-bottom:10px;white-space:pre-wrap;}
+#chatInputContainer {display:flex;border-top:1px solid #dcdcdc;}
+#chatInput {flex:1;padding:12px;border:none;background:#f9f9f9;color:#333333;font-size:0.95rem;outline:none;}
+#sendBtn {background:#1f4e79;color:#ffffff;border:none;padding:0 20px;cursor:pointer;font-weight:600;}
+#assistantPanel input:focus, #assistantPanel button:focus {outline:none;}
+
+@media print {
+  body {
+    display: block;
+    height: auto;
+    background: #fff;
+    color: #000;
+  }
+
+  .sidebar, #assistantPanel {
+    display: none; /* hide sidebar & assistant panel when printing */
+  }
+
+  .main {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    overflow: visible;
+  }
+
+  table {
+    page-break-inside: avoid; /* avoid splitting table rows */
+    width: 100%;
+  }
+
+  td, th {
+    font-size: 12pt;
+  }
+
+  #summary {
+    font-size: 14pt;
+  }
+
+  .btn, input, textarea, select {
+    display: none; /* hide buttons and inputs */
+  }
+}
+
+
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="logo">Planner</div>
+  <div class="nav-item active" data-section="dashboard">Dashboard</div>
+  <div class="nav-item" data-section="myplans">My Plans</div>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+  <!-- Dashboard Section -->
+  <div class="section active" id="dashboard">
+    <h1>Study Session Planner</h1>
+    <div class="card">
+      <label class="label">Short-term goal</label>
+      <input id="goal" placeholder="e.g. OS quiz on Dec 16" />
+
+      <label class="label">Topics</label>
+      <textarea id="topics" rows="3" placeholder="e.g. Deadlocks:hard, Scheduling:medium (comma separated)"></textarea>
+
+      <label class="label">Plan length (weeks)</label>
+      <select id="weeks">
+        <option value="1">1 Week</option>
+        <option value="2" selected>2 Weeks</option>
+      </select>
+
+      <label class="label">Daily availability (HH:MM-HH:MM)</label>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;">
+        <input class="avail" data-day="Mon" placeholder="Mon"/>
+        <input class="avail" data-day="Tue" placeholder="Tue"/>
+        <input class="avail" data-day="Wed" placeholder="Wed"/>
+        <input class="avail" data-day="Thu" placeholder="Thu"/>
+        <input class="avail" data-day="Fri" placeholder="Fri"/>
+        <input class="avail" data-day="Sat" placeholder="Sat"/>
+        <input class="avail" data-day="Sun" placeholder="Sun"/>
+      </div>
+
+      <div class="action-btns">
+        <button class="btn" id="generateBtn">Generate Plan</button>
+        <button class="btn" id="clearBtn" style="background:#1f4e79;color:#ffffff;">Clear</button>
+        <button class="btn" id="exampleBtn" style="background:#1f4e79;color:#ffffff;">Load Example</button>
+      </div>
+
+      <div class="loader" id="loader"></div>
+      <div id="summary">No plan yet</div>
+      <div id="scheduleArea"></div>
+
+      <div class="action-btns">
+        <button class="btn" id="exportBtn" style="background:#1f4e79;color:#ffffff;">Export JSON</button>
+        <button class="btn" id="printBtn" style="background:#1f4e79;color:#ffffff;">Print</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Plans Section -->
+  <div class="section" id="myplans">
+    <h1>My Plans</h1>
+    <div id="plansContainer"><p>No plans generated yet</p></div>
+  </div>
+</div>
+
+<!-- Assistant Panel -->
+<div id="assistantPanel">
+  <div class="header">Study Planner Assistant</div>
+  <div id="chatArea"></div>
+  <div id="chatInputContainer">
+    <input id="chatInput" placeholder="Type your goal or question...">
+    <button id="sendBtn">Send</button>
+  </div>
+</div>
+
+<script>
+// ---------- Sidebar ----------
+const navItems = document.querySelectorAll('.nav-item');
+const sections = document.querySelectorAll('.section');
+navItems.forEach(item => {
+  item.addEventListener('click', () => {
+    navItems.forEach(i=>i.classList.remove('active'));
+    item.classList.add('active');
+    const target = item.dataset.section;
+    sections.forEach(sec=>sec.classList.remove('active'));
+    document.getElementById(target).classList.add('active');
+    if(target==='myplans') renderPlans();
+  });
+});
+
+// ---------- Planner Utilities ----------
+function parseTopics(text){return text.split(',').map(t=>t.trim()).filter(Boolean).map(t=>{let parts=t.split(':');let name=parts[0].trim();let diff=(parts[1]||'medium').trim().toLowerCase();if(!['hard','medium','easy'].includes(diff)) diff='medium';return {name,diff};});}
+function parseRanges(r){if(!r)return[];return r.split(',').map(x=>x.trim()).filter(Boolean).map(range=>{let [a,b]=range.split('-').map(s=>s.trim());if(!b)return null;let ha=parseInt(a.split(':')[0]),ma=parseInt(a.split(':')[1]||0);let hb=parseInt(b.split(':')[0]),mb=parseInt(b.split(':')[1]||0);let start=ha+ma/60,end=hb+mb/60;if(isNaN(start)||isNaN(end)||end<=start)return null;return {start,end};}).filter(Boolean);}
+function collectSlots(availInputs,weeks){const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];let slots=[];for(let w=0;w<weeks;w++){for(let d=0;d<7;d++){let dayName=days[d];let input=availInputs.find(i=>i.dataset.day===dayName);let ranges=parseRanges(input.value);if(ranges.length===0) continue;ranges.forEach(r=>{let dur=r.end-r.start;let sessionCount=Math.max(1,Math.round(dur));for(let s=0;s<sessionCount;s++){let start=r.start+s*(dur/sessionCount);let end=start+Math.min(1,dur/sessionCount);slots.push({week:w,dayIndex:d,dayName,start,end,duration:end-start});}});}}return slots;}
+function prioritizeTopics(topics){return topics.map(t=>{let weight=t.diff==='hard'?2:(t.diff==='easy'?0.8:1);return {...t,weight};}).sort((a,b)=>b.weight-a.weight);}
+function assignTopicsToSlots(topics,slots){let plan=slots.map(s=>({...s,topic:null}));let weighted=prioritizeTopics(topics);let totalWeight=weighted.reduce((s,t)=>s+t.weight,0)||1;let sessionsCount=plan.length;let desired=weighted.map(t=>({...t,desired:Math.max(1,Math.round((t.weight/totalWeight)*sessionsCount))}));let idx=0;desired.forEach(t=>{for(let k=0;k<t.desired&&idx<plan.length;k++){while(idx<plan.length&&plan[idx].topic) idx++;if(idx>=plan.length) break;plan[idx].topic=t.name+(t.diff==='hard'?' (hard)':'');idx++;}});let ti=0;for(let i=0;i<plan.length;i++){if(plan[i].topic) continue;plan[i].topic=weighted[ti%weighted.length].name+(weighted[ti%weighted.length].diff==='hard'?' (hard)':'');ti++;}return plan;}
+function formatTime(t){let hh=Math.floor(t);let mm=Math.round((t-hh)*60);return `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;}
+function formatDuration(d){let hh=Math.floor(d);let mm=Math.round((d-hh)*60);return hh>0?`${hh}h${mm>0?(' '+mm+'m'):''}`:`${mm}m`;}
+function escapeHtml(s){return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');}
+function renderPlan(plan,weeks){if(plan.length===0)return'<div class="text-muted">No slots available.</div>';let days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];let html='';for(let w=0;w<weeks;w++){html+=`<h6>Week ${w+1}</h6><table><thead><tr><th>Day</th><th>Session time</th><th>Topic</th></tr></thead><tbody>`;let weekPlan=plan.filter(p=>p.week===w).sort((a,b)=>(a.dayIndex-b.dayIndex)||a.start-b.start);if(weekPlan.length===0)html+=`<tr><td colspan="3" class="text-muted">No sessions for this week</td></tr>`;else weekPlan.forEach(p=>{html+=`<tr><td>${p.dayName}</td><td class="slot-badge">${formatTime(p.start)} - ${formatTime(p.end)} (${formatDuration(p.duration)})</td><td contenteditable="true">${escapeHtml(p.topic)}</td></tr>`});html+='</tbody></table>';}return html;}
+const plansStorage=[];
+
+// ---------- Planner Events ----------
+
+document.getElementById('generateBtn').addEventListener('click',function(){const loader=document.getElementById('loader');loader.style.display='block';setTimeout(()=>{const goal=document.getElementById('goal').value.trim();const topics=parseTopics(document.getElementById('topics').value.trim());const weeks=parseInt(document.getElementById('weeks').value)||2;const availInputs=Array.from(document.querySelectorAll('.avail'));const slots=collectSlots(availInputs,weeks);const plan=assignTopicsToSlots(topics,slots);document.getElementById('summary').innerHTML=`Goal: <strong>${escapeHtml(goal)}</strong> • <em>${topics.length} topics</em> • ${plan.length} sessions`;document.getElementById('scheduleArea').innerHTML=renderPlan(plan,weeks);loader.style.display='none';plansStorage.push({goal,topics,weeks,plan});},500);});
+document.getElementById('clearBtn').addEventListener('click',function(){document.getElementById('goal').value='';document.getElementById('topics').value='';document.getElementById('weeks').value='2';document.querySelectorAll('.avail').forEach(i=>i.value='');document.getElementById('scheduleArea').innerHTML='';document.getElementById('summary').innerText='No plan yet.';});
+document.getElementById('exampleBtn').addEventListener('click',function(){document.getElementById('goal').value='OS quiz on Dec 16';document.getElementById('topics').value='Processes:medium, Threads:hard, Deadlocks:hard, Scheduling:medium, Synchronization:easy';document.getElementById('weeks').value='2';document.querySelector('[data-day="Mon"]').value='16:00-18:00,19:00-20:00';document.querySelector('[data-day="Tue"]').value='15:00-16:00';document.querySelector('[data-day="Wed"]').value='18:00-20:00';document.querySelector('[data-day="Sat"]').value='10:00-12:00';});
+document.getElementById('exportBtn').addEventListener('click',function(){if(!plansStorage.length){alert('No plan to export');return;}let data=JSON.stringify(plansStorage,null,2);let blob=new Blob([data],{type:'application/json'});let url=URL.createObjectURL(blob);let a=document.createElement('a');a.href=url;a.download='study-plans.json';a.click();URL.revokeObjectURL(url);});
+document.getElementById('printBtn').addEventListener('click',()=>window.print());
+
+// ---------- My Plans ----------
+function renderPlans(){
+  const container = document.getElementById('plansContainer');
+
+  if(plansStorage.length === 0){
+    container.innerHTML = '<p>No plans generated yet.</p>';
+    return;
+  }
+
+  container.innerHTML = '';
+
+  plansStorage.forEach((p, i) => {
+    const div = document.createElement('div');
+    div.classList.add('plan-card');
+
+    div.innerHTML =
+      `<h5>Plan ${i+1}: ${escapeHtml(p.goal)}</h5>
+       <p>${p.topics.length} topics, ${p.weeks} week(s), ${p.plan.length} sessions</p>`;
+
+    div.addEventListener('click', () => {
+
+      //  FIX ADDED HERE
+      document.getElementById('plansContainer').innerHTML = "";
+      document.getElementById('myplans').classList.remove('active');
+
+      // Switch to dashboard
+      document.getElementById('dashboard').classList.add('active');
+      navItems.forEach(i => i.classList.remove('active'));
+      document.querySelector('[data-section="dashboard"]').classList.add('active');
+
+      // Load selected plan
+      document.getElementById('scheduleArea').innerHTML = renderPlan(p.plan, p.weeks);
+      document.getElementById('summary').innerHTML =
+        `Goal: <strong>${escapeHtml(p.goal)}</strong> • <em>${p.topics.length} topics</em> • ${p.plan.length} sessions`;
+    });
+
+    container.appendChild(div);
+  });
+}
+// ---------- Assistant ----------
+const chatArea=document.getElementById('chatArea');
+const chatInput=document.getElementById('chatInput');
+const sendBtn=document.getElementById('sendBtn');
+
+function addMessage(text,from='assistant'){const div=document.createElement('div');div.style.color=from==='assistant'?'#1f4e79':'#333333';div.textContent=text;chatArea.appendChild(div);chatArea.scrollTop=chatArea.scrollHeight;}
+
+let assistantState=0,tempPlan={};
+
+addMessage(`Hello! I'm your Study Session Planner Assistant.
+
+I convert your short-term academic goals into a concrete study schedule over 1-2 weeks. You tell me:
+- Your exam or project milestone
+- The topics you need to cover (with difficulty if you like)
+- Your available daily time slots
+
+Then I'll generate a simple, balanced plan assigning topics to sessions, ensuring harder topics get revision. Let's make a realistic schedule for you!`);
+
+sendBtn.addEventListener('click',handleChat);
+chatInput.addEventListener('keydown',e=>{if(e.key==='Enter'){handleChat();}});
+
+function handleChat(){
+  const input=chatInput.value.trim();
+  if(!input) return;
+  addMessage(input,'user');
+  chatInput.value='';
+
+  switch(assistantState){
+    case 0:
+      tempPlan.goal=input;
+      addMessage("Great! Now list the topics you need to cover, optionally with difficulty (easy/medium/hard), separated by commas.");
+      assistantState=1;
+      break;
+    case 1:
+      tempPlan.topics=parseTopics(input);
+      addMessage("How many weeks should the plan cover? (1-)");
+      assistantState=2;
+      break;
+    case 2:
+      let w=parseInt(input);
+      tempPlan.weeks=isNaN(w)||w<1?1:w>4?4:w;
+      addMessage("Finally, enter your daily availability in format 'Mon:16:00-18:00,Tue:15:00-17:00,...'");
+      assistantState=3;
+      break;
+    case 3:
+  tempPlan.availability = {};
+input.split(',').forEach(item => {
+    // Check if item contains ':' (day:range)
+    if(item.includes(':')){
+        let parts = item.split(':');
+        let day = parts[0].trim();
+        let ranges = parts.slice(1).join(':').trim(); // join back in case of extra ':' in time
+        if(day && ranges) {
+            // If day already has ranges, append with comma
+            if(tempPlan.availability[day]) {
+                tempPlan.availability[day] += ',' + ranges;
+            } else {
+                tempPlan.availability[day] = ranges;
+            }
+        }
+    }
+});
+
+
+  // Prepare inputs for collectSlots
+  const availInputs = [];
+  ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(day => {
+    const val = tempPlan.availability[day] || '';
+    availInputs.push({ dataset: { day }, value: val });
+  });
+
+  const slots = collectSlots(availInputs, tempPlan.weeks);
+  if(slots.length === 0){
+    addMessage("⚠️ No valid time slots found! Please check your input.");
+    return;
+  }
+
+  const plan = assignTopicsToSlots(tempPlan.topics, slots);
+  tempPlan.plan = plan;
+
+  // Activate dashboard before updating
+  sections.forEach(sec => sec.classList.remove('active'));
+  document.getElementById('dashboard').classList.add('active');
+  navItems.forEach(i => i.classList.remove('active'));
+  document.querySelector('[data-section="dashboard"]').classList.add('active');
+
+  // Update summary and schedule
+  document.getElementById('summary').innerHTML = `Goal: <strong>${escapeHtml(tempPlan.goal)}</strong> • <em>${tempPlan.topics.length} topics</em> • ${plan.length} sessions`;
+  document.getElementById('scheduleArea').innerHTML = renderPlan(plan, tempPlan.weeks);
+
+  addMessage(`✅ Done! I generated a plan with ${plan.length} sessions over ${tempPlan.weeks} week(s).`);
+  plansStorage.push(tempPlan);
+  assistantState = 4;
+  break;
+
+  }
+}
+</script>
+
+</body>
+</html>
